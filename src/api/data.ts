@@ -17,6 +17,8 @@ export class BackendError {
   }
 }
 
+const VANILLA_MODES = ["ERA", "ERA_HARDCORE"];
+
 const api = axios.create({
   baseURL: `${process.env.REACT_APP_API_HOST}/api`, // Replace with your backend URL
 });
@@ -46,7 +48,9 @@ export const fetchViews: () => Promise<View[] | BackendError> = async () => {
     });
     if (response.status >= 400)
       return new BackendError(404, response.data.toString());
-    return response.data.records;
+    return (response.data.records as View[]).filter((view) =>
+      VANILLA_MODES.includes(view.extraArguments?.mode ?? "")
+    );
   } catch (error: any) {
     return new BackendError(500, error.toString());
   }

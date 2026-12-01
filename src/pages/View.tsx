@@ -256,6 +256,7 @@ export class Character {
     readonly lastLogin: string;
     readonly guild?: string;
     readonly avatar?: string;
+    readonly alias?: string | null;
 
     constructor(
         id: number,
@@ -277,7 +278,8 @@ export class Character {
         specializations: WowSpecializations,
         lastLogin: string,
         guild?: string,
-        avatar?: string
+        avatar?: string,
+        alias?: string | null
     ) {
         this.id = id;
         this.name = name;
@@ -299,6 +301,7 @@ export class Character {
         this.lastLogin = lastLogin;
         this.guild = guild;
         this.avatar = avatar;
+        this.alias = alias;
     }
 }
 
@@ -370,7 +373,9 @@ const View: React.FC = () => {
                         <CharacterTable
                             characters={
                                 characters.filter((char) =>
-                                    char.name.toLowerCase().includes(searchQuery.toLowerCase())
+                                    [char.name, char.alias ?? ""].some((name) =>
+                                        name.toLowerCase().includes(searchQuery.toLowerCase())
+                                    )
                                 ) || characters
                             }
                             selectedClasses={selectedClasses}

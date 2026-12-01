@@ -60,6 +60,11 @@ const CharacterRow: React.FC<CharacterRowProps> = ({
               <div className="flex flex-col items-start space-y-1">
                 <div className="flex flex-wrap gap-x-2 items-center">
                   <span className="text-lg font-bold">{char.name}</span>
+                  {char.alias && (
+                    <span className="text-sm italic text-gray-500">
+                      {char.alias}
+                    </span>
+                  )}
                   {char.guild && (
                     <span className="text-sm text-gray-500">
                       &lt;{char.guild}&gt;

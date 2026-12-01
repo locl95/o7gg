@@ -53,6 +53,9 @@ const CompareCharacter: React.FC<{
         <div className="grid grid-cols-3 gap-4 text-center">
           <div className="flex flex-col">
             <h3 className="text-xl font-semibold col-span-3">{char1.name}</h3>
+            {char1.alias && (
+              <span className="text-sm italic text-gray-500">{char1.alias}</span>
+            )}
             <div className="flex justify-center items-center">
               <img
                 src={char1.avatar}
@@ -184,6 +187,9 @@ const CompareCharacter: React.FC<{
           <div>
             <div className="flex flex-col">
               <h3 className="text-xl font-semibold col-span-3">{char2.name}</h3>
+              {char2.alias && (
+                <span className="text-sm italic text-gray-500">{char2.alias}</span>
+              )}
               <div className="flex justify-center items-center">
                 <img
                   src={char2.avatar}

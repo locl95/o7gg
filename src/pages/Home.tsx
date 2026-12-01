@@ -14,6 +14,7 @@ export interface View {
   name: string;
   owner: string;
   published: boolean;
+  extraArguments?: { mode?: string };
 }
 
 const Home: React.FC = () => {

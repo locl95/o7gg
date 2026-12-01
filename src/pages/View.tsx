@@ -229,14 +229,9 @@ export class WowSpecialization {
 
 export class WowSpecializations {
     readonly specializations: WowSpecialization[];
-    readonly wowHeadEmbeddedTalents: string;
 
-    constructor(
-        specializations: WowSpecialization[],
-        wowheadEmbeddedTalents: string
-    ) {
+    constructor(specializations: WowSpecialization[]) {
         this.specializations = specializations;
-        this.wowHeadEmbeddedTalents = wowheadEmbeddedTalents;
     }
 }
 

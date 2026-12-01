@@ -1,5 +1,6 @@
 import React from "react";
 import { Character } from "../pages/View";
+import { wowheadTalentCalc } from "../utils/talents";
 
 interface WowHeadTalentsProps {
   char: Character;
@@ -10,6 +11,17 @@ export const WowHeadTalents: React.FC<WowHeadTalentsProps> = ({
   char,
   small,
 }) => {
+  const calc = wowheadTalentCalc(
+    char.characterClass,
+    char.specializations.specializations
+  );
+  if (!calc) {
+    return (
+      <p className="p-4 text-gray-600">
+        These talents can't be shown on Wowhead yet.
+      </p>
+    );
+  }
   return (
     <div
       className={`sm:flex justify-center overflow-x-auto sm:overflow-visible ${
@@ -17,9 +29,7 @@ export const WowHeadTalents: React.FC<WowHeadTalentsProps> = ({
       }`}
     >
       <iframe
-        src={`https://www.wowhead.com/classic/en/talent-calc/embed/${char.characterClass.toLowerCase()}/${
-          char.specializations.wowHeadEmbeddedTalents
-        }`}
+        src={calc}
         title="WoW Talent Calculator"
         style={{
           width: "300%",

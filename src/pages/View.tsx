@@ -20,7 +20,7 @@ type SellPrice = {
 export type CharacterAppearance = {
     readonly raceId: number;
     readonly customizations: { readonly optionId: number; readonly choiceId: number }[];
-    readonly items: { readonly slot: string; readonly displayId: number; readonly inventoryType: number }[];
+    readonly items: { readonly itemId: number; readonly slot: string }[];
 };
 
 type WeaponStats = {

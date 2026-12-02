@@ -5,6 +5,7 @@ import {
   loadModelViewer,
   ZamModelViewer,
 } from "../utils/modelViewer";
+import { WowheadItem } from "../utils/wowheadItem";
 
 const HIDDEN_SLOTS = [
   "NECK",
@@ -19,13 +20,56 @@ const WEAPON_VIEWER_SLOTS: Record<string, number> = {
   OFF_HAND: 22,
 };
 
-const viewerItems = (appearance: CharacterAppearance): [number, number][] =>
-  appearance.items
-    .filter((item) => !HIDDEN_SLOTS.includes(item.slot))
-    .map((item) => [
-      WEAPON_VIEWER_SLOTS[item.slot] ?? item.inventoryType,
-      item.displayId,
-    ]);
+type AppearanceItem = CharacterAppearance["items"][number];
+type ViewerItem = [number, number];
+
+const cacheKey = (itemId: number) => `wowhead-item:classic:${itemId}`;
+
+const readCachedItem = (itemId: number): WowheadItem | undefined => {
+  try {
+    const cached = localStorage.getItem(cacheKey(itemId));
+    return cached ? JSON.parse(cached) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const cacheItem = (itemId: number, item: WowheadItem) => {
+  try {
+    localStorage.setItem(cacheKey(itemId), JSON.stringify(item));
+  } catch {}
+};
+
+const fetchItem = (itemId: number): Promise<WowheadItem | undefined> =>
+  fetch(`/wowhead-item/classic/${itemId}`)
+    .then((response) => (response.ok ? response.json() : undefined))
+    .catch(() => undefined);
+
+const lookUpItem = async (itemId: number) => {
+  const cached = readCachedItem(itemId);
+  const item = cached ?? (await fetchItem(itemId));
+  if (item && !cached) cacheItem(itemId, item);
+  return item;
+};
+
+const viewerItem = async ({
+  itemId,
+  slot,
+}: AppearanceItem): Promise<ViewerItem | undefined> => {
+  const item = await lookUpItem(itemId);
+  return (
+    item && [WEAPON_VIEWER_SLOTS[slot] ?? item.inventoryType, item.displayId]
+  );
+};
+
+const viewerItems = async (appearance: CharacterAppearance) => {
+  const items = await Promise.all(
+    appearance.items
+      .filter((item) => !HIDDEN_SLOTS.includes(item.slot))
+      .map(viewerItem)
+  );
+  return items.filter((item): item is ViewerItem => item !== undefined);
+};
 
 const modelId = (raceId: number, gender: string) =>
   raceId * 2 - 1 + (gender === "Female" ? 1 : 0);
@@ -55,8 +99,8 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
     let mounted = true;
     const container = containerRef.current;
     if (container && !failed) {
-      loadModelViewer()
-        .then(() => {
+      Promise.all([viewerItems(appearance), loadModelViewer()])
+        .then(([items]) => {
           if (mounted) {
             viewer = new window.ZamModelViewer!({
               type: 2,
@@ -64,7 +108,7 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
               container: window.jQuery!(container),
               aspect: container.clientWidth / container.clientHeight,
               hd: false,
-              items: viewerItems(appearance),
+              items,
               models: { id: modelId(appearance.raceId, gender), type: 16 },
               charCustomization: { options: appearance.customizations },
             });

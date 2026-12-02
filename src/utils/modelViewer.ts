@@ -28,7 +28,8 @@ declare global {
 
 const JQUERY_URL =
   "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js";
-const VIEWER_URL = "/modelviewer/classic/viewer/viewer.min.js";
+const VIEWER_VERSION = "35ee72d";
+const VIEWER_URL = `/modelviewer/classic/deployment/viewer/${VIEWER_VERSION}/viewer.min.js`;
 
 const loadScript = (src: string) =>
   new Promise<void>((resolve, reject) => {

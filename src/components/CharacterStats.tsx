@@ -108,7 +108,7 @@ export const CharacterResistancesStats: React.FC<CharacterStatsProps> = ({
   stats,
 }) => {
   return (
-    <div className="w-full col-span-2 sm:w-1/2 m-auto mt-0 ">
+    <div>
       <div className="bg-gray-300 text-black text-lg font-semibold p-2 flex items-center space-x-2">
         <img src="/icons/fire.png" alt="Icon" className="w-5 h-5" />
         <span>Resistances</span>

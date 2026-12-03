@@ -1,12 +1,5 @@
 import React from "react";
 import { Character, WowItem } from "../pages/View";
-import {
-  CharacterCoreStats,
-  CharacterDefensiveStats,
-  CharacterOffensiveStats,
-  CharacterResistancesStats,
-  CharacterResourcesStats,
-} from "./CharacterStats";
 import { TooltipWowItem } from "./Tooltip";
 
 interface CharacterItemSlotProps {
@@ -35,131 +28,90 @@ const CharacterItemSlot: React.FC<CharacterItemSlotProps> = ({
   );
 };
 
+type Slot = { name: string; fallback: string };
+
+const LEFT_SLOTS: Slot[] = [
+  { name: "Head", fallback: "head" },
+  { name: "Neck", fallback: "neck" },
+  { name: "Shoulders", fallback: "shoulders" },
+  { name: "Back", fallback: "back" },
+  { name: "Chest", fallback: "chest" },
+  { name: "Shirt", fallback: "shirt" },
+  { name: "Tabard", fallback: "tabard" },
+  { name: "Wrist", fallback: "wrist" },
+];
+
+const RIGHT_SLOTS: Slot[] = [
+  { name: "Hands", fallback: "hands" },
+  { name: "Waist", fallback: "waist" },
+  { name: "Legs", fallback: "legs" },
+  { name: "Feet", fallback: "feet" },
+  { name: "Ring 1", fallback: "finger" },
+  { name: "Ring 2", fallback: "finger" },
+  { name: "Trinket 1", fallback: "trinket" },
+  { name: "Trinket 2", fallback: "trinket" },
+];
+
+const MAIN_HAND: Slot = { name: "Main Hand", fallback: "mainhand" };
+const OFF_HAND: Slot = { name: "Off Hand", fallback: "offhand" };
+const RANGED: Slot = { name: "Ranged", fallback: "ranged" };
+
+interface ItemSlotsProps {
+  char: Character;
+  slots: Slot[];
+}
+
+const ItemSlots: React.FC<ItemSlotsProps> = ({ char, slots }) => (
+  <>
+    {slots.map(({ name, fallback }) => (
+      <CharacterItemSlot
+        key={name}
+        item={char.items.find((item) => item.slot === name)}
+        fallback={fallback}
+      />
+    ))}
+  </>
+);
+
 interface CharacterItemGridProps {
   char: Character;
-  showStats?: boolean;
+  children?: React.ReactNode;
 }
 
 const CharacterItemGrid: React.FC<CharacterItemGridProps> = ({
   char,
-  showStats = true,
+  children,
 }) => {
   return (
-    <>
-      <div
-        className={`${
-          showStats
-            ? "grid grid-cols-1 sm:grid-cols-4 gap-4"
-            : "flex flex-wrap justify-center"
-        } p-4`}
-      >
-        <div
-          className={`${
-            showStats
-              ? "grid grid-cols-5 sm:flex flex-col flex-wrap gap-4"
-              : "flex justify-between"
-          } sm:order-none order-1`}
-        >
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Head")}
-            fallback={"head"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Neck")}
-            fallback={"neck"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Shoulders")}
-            fallback={"shoulders"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Back")}
-            fallback={"back"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Chest")}
-            fallback={"chest"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Shirt")}
-            fallback={"shirt"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Tabard")}
-            fallback={"tabard"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Wrist")}
-            fallback={"wrist"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Main Hand")}
-            fallback={"mainhand"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Off Hand")}
-            fallback={"offhand"}
-          />
+    <div className="p-4 flex flex-col items-center gap-4">
+      <div className="flex justify-center gap-2 sm:gap-4 w-full">
+        <div className="flex flex-col gap-4">
+          <ItemSlots char={char} slots={LEFT_SLOTS} />
         </div>
-
-        {showStats && (
-          <div className="flex flex-col sm:col-span-2 order-3 sm:order-none sm:grid grid-cols-2 gap-4">
-            <CharacterCoreStats stats={char.stats} />
-            <CharacterOffensiveStats stats={char.stats} />
-            <CharacterDefensiveStats stats={char.stats} />
-            <CharacterResourcesStats stats={char.stats} />
-            <CharacterResistancesStats stats={char.stats} />
-          </div>
-        )}
-
-        <div
-          className={`${
-            showStats
-              ? "grid grid-cols-5 sm:flex flex-col flex-wrap gap-4"
-              : "flex justify-between"
-          } sm:order-none order-1`}
-        >
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Hands")}
-            fallback={"hands"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Waist")}
-            fallback={"waist"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Legs")}
-            fallback={"legs"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Feet")}
-            fallback={"feet"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Ring 1")}
-            fallback={"finger"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Ring 2")}
-            fallback={"finger"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Trinket 1")}
-            fallback={"trinket"}
-          />
-          <CharacterItemSlot
-            item={char.items.find((item) => item.slot === "Trinket 2")}
-            fallback={"trinket"}
-          />
-          <div className="row-span-2">
-            <CharacterItemSlot
-              item={char.items.find((item) => item.slot === "Ranged")}
-              fallback={"ranged"}
-            />
-          </div>
+        <div className="flex-1 max-w-md min-w-0 flex items-center">
+          {children}
+        </div>
+        <div className="flex flex-col gap-4">
+          <ItemSlots char={char} slots={RIGHT_SLOTS} />
         </div>
       </div>
-    </>
+      <div className="flex gap-4">
+        <ItemSlots char={char} slots={[MAIN_HAND, OFF_HAND, RANGED]} />
+      </div>
+    </div>
+  );
+};
+
+export const CharacterItemStrip: React.FC<{ char: Character }> = ({ char }) => {
+  return (
+    <div className="flex flex-wrap justify-center p-4">
+      <div className="flex justify-between">
+        <ItemSlots char={char} slots={[...LEFT_SLOTS, MAIN_HAND, OFF_HAND]} />
+      </div>
+      <div className="flex justify-between">
+        <ItemSlots char={char} slots={[...RIGHT_SLOTS, RANGED]} />
+      </div>
+    </div>
   );
 };
 

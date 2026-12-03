@@ -135,21 +135,16 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
   }, [appearance, gender, failed]);
 
   return failed ? null : (
-    <div className="bg-white shadow-md rounded-lg overflow-hidden lg:w-72 shrink-0">
-      <div className="bg-gray-600 text-white text-lg font-semibold p-4">
-        Model
-      </div>
-      <div className="relative">
-        <div ref={containerRef} className="w-full h-96" />
-        <div
-          className={`absolute inset-x-0 bottom-3 flex justify-center pointer-events-none transition-opacity duration-300 ${
-            zoomHintShown ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <span className="bg-black/70 text-white text-xs px-3 py-1 rounded-full">
-            Use {zoomModifier} + scroll to zoom
-          </span>
-        </div>
+    <div className="relative w-full aspect-[4/5]">
+      <div ref={containerRef} className="w-full h-full" />
+      <div
+        className={`absolute inset-x-0 bottom-3 flex justify-center pointer-events-none transition-opacity duration-300 ${
+          zoomHintShown ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <span className="bg-black/70 text-white text-xs px-3 py-1 rounded-full">
+          Use {zoomModifier} + scroll to zoom
+        </span>
       </div>
     </div>
   );

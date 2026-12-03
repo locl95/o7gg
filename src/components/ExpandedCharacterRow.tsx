@@ -3,6 +3,13 @@ import { Character } from "../pages/View";
 import { WowHeadTalents } from "./TalentsCard";
 import CharacterItemGrid from "./CharacterItemGrid";
 import CharacterModel from "./CharacterModel";
+import {
+  CharacterCoreStats,
+  CharacterDefensiveStats,
+  CharacterOffensiveStats,
+  CharacterResistancesStats,
+  CharacterResourcesStats,
+} from "./CharacterStats";
 
 interface ExpandedCharacterRowProps {
   char: Character;
@@ -15,25 +22,37 @@ const ExpandedCharacterRow: React.FC<ExpandedCharacterRowProps> = ({
     <tr className="bg-gray-100 transition-all duration-300 ease-in-out">
       <td colSpan={6} className="pl-4 pr-8 py-4">
         <div className="grid grid-cols-1 gap-4">
-          <div className="flex flex-col lg:flex-row gap-4">
-            {char.appearance && (
-              <CharacterModel
-                appearance={char.appearance}
-                gender={char.gender}
-              />
-            )}
-            <div className="bg-white shadow-md rounded-lg flex-1 min-w-0">
-              <div>
-                <div className="bg-gray-600 text-white text-lg font-semibold p-4 flex justify-between items-center">
-                  <div>Gear</div>
-                  <div className="flex space-x-2">
-                    <span className="bg-gray-300 text-black text-xs px-2 py-1 rounded-lg flex flex-col items-center space-y-1">
-                      <span> Item Level {char.equippedItemLevel} </span>
-                    </span>
-                  </div>
+          <div className="bg-white shadow-md rounded-lg">
+            <div>
+              <div className="bg-gray-600 text-white text-lg font-semibold p-4 flex justify-between items-center">
+                <div>Gear</div>
+                <div className="flex space-x-2">
+                  <span className="bg-gray-300 text-black text-xs px-2 py-1 rounded-lg flex flex-col items-center space-y-1">
+                    <span> Item Level {char.equippedItemLevel} </span>
+                  </span>
                 </div>
               </div>
-              <CharacterItemGrid char={char} />
+            </div>
+            <CharacterItemGrid char={char}>
+              {char.appearance && (
+                <CharacterModel
+                  appearance={char.appearance}
+                  gender={char.gender}
+                />
+              )}
+            </CharacterItemGrid>
+          </div>
+
+          <div className="bg-white shadow-md rounded-lg">
+            <div className="bg-gray-600 text-white text-lg font-semibold p-4">
+              Stats
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 p-4">
+              <CharacterCoreStats stats={char.stats} />
+              <CharacterOffensiveStats stats={char.stats} />
+              <CharacterDefensiveStats stats={char.stats} />
+              <CharacterResourcesStats stats={char.stats} />
+              <CharacterResistancesStats stats={char.stats} />
             </div>
           </div>
 

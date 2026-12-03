@@ -59,9 +59,10 @@ const viewerItem = async ({
   slot,
 }: AppearanceItem): Promise<ViewerItem | undefined> => {
   const item = await lookUpItem(itemId);
-  return (
-    item && [WEAPON_VIEWER_SLOTS[slot] ?? item.inventoryType, item.displayId]
-  );
+  // An item without display (id 0) makes the viewer drop the whole body.
+  return item && item.displayId > 0
+    ? [WEAPON_VIEWER_SLOTS[slot] ?? item.inventoryType, item.displayId]
+    : undefined;
 };
 
 const viewerItems = async (appearance: CharacterAppearance) => {

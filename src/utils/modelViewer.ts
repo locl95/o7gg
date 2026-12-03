@@ -7,7 +7,37 @@ type ZamModelViewerOptions = {
   items: [number, number][];
   models: { id: number; type: number };
   charCustomization: { options: { optionId: number; choiceId: number }[] };
+  wheelEventValidation: (this: ViewerCamera, event: ViewerWheelEvent) => boolean;
 };
+
+type ViewerCamera = {
+  azimuth: number;
+  width: number;
+  zoom: { rateCurrent: number };
+};
+type ViewerWheelEvent = { originalEvent: WheelEvent };
+
+export const zoomModifier = /Mac|iPhone|iPad/.test(navigator.platform)
+  ? "⌘"
+  : "Ctrl";
+
+// The viewer zooms on every wheel event it validates, which traps page scroll:
+// zoom only with the modifier (a trackpad pinch also sets ctrlKey) and turn on horizontal swipes.
+export const wheelHandler = (onScrollWithoutZoom: () => void) =>
+  function (this: ViewerCamera, { originalEvent: wheel }: ViewerWheelEvent) {
+    const zooming = wheel.ctrlKey || wheel.metaKey;
+    const turning =
+      !zooming && Math.abs(wheel.deltaX) > Math.abs(wheel.deltaY);
+    if (zooming) {
+      this.zoom.rateCurrent -= Math.sign(wheel.deltaY);
+    } else if (turning) {
+      this.azimuth -= (wheel.deltaX / this.width) * Math.PI;
+    } else {
+      onScrollWithoutZoom();
+    }
+    if (zooming || turning) wheel.preventDefault();
+    return false;
+  };
 
 export interface ZamModelViewer {
   destroy(): void;

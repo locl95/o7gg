@@ -3,7 +3,9 @@ import { CharacterAppearance } from "../pages/View";
 import {
   isWebGLAvailable,
   loadModelViewer,
+  wheelHandler,
   ZamModelViewer,
+  zoomModifier,
 } from "../utils/modelViewer";
 import { WowheadItem } from "../utils/wowheadItem";
 
@@ -93,10 +95,17 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(() => !isWebGLAvailable());
+  const [zoomHintShown, setZoomHintShown] = useState(false);
 
   useEffect(() => {
     let viewer: ZamModelViewer | undefined;
     let mounted = true;
+    let hideZoomHint: ReturnType<typeof setTimeout> | undefined;
+    const showZoomHint = () => {
+      setZoomHintShown(true);
+      clearTimeout(hideZoomHint);
+      hideZoomHint = setTimeout(() => setZoomHintShown(false), 1500);
+    };
     const container = containerRef.current;
     if (container && !failed) {
       Promise.all([viewerItems(appearance), loadModelViewer()])
@@ -111,6 +120,7 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
               items,
               models: { id: modelId(appearance.raceId, gender), type: 16 },
               charCustomization: { options: appearance.customizations },
+              wheelEventValidation: wheelHandler(showZoomHint),
             });
           }
         })
@@ -118,6 +128,7 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
     }
     return () => {
       mounted = false;
+      clearTimeout(hideZoomHint);
       if (viewer) destroyViewer(viewer);
     };
   }, [appearance, gender, failed]);
@@ -127,7 +138,18 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
       <div className="bg-gray-600 text-white text-lg font-semibold p-4">
         Model
       </div>
-      <div ref={containerRef} className="w-full h-96" />
+      <div className="relative">
+        <div ref={containerRef} className="w-full h-96" />
+        <div
+          className={`absolute inset-x-0 bottom-3 flex justify-center pointer-events-none transition-opacity duration-300 ${
+            zoomHintShown ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <span className="bg-black/70 text-white text-xs px-3 py-1 rounded-full">
+            Use {zoomModifier} + scroll to zoom
+          </span>
+        </div>
+      </div>
     </div>
   );
 };

@@ -17,6 +17,12 @@ type SellPrice = {
     readonly copper: string;
 };
 
+export type CharacterAppearance = {
+    readonly raceId: number;
+    readonly customizations: { readonly optionId: number; readonly choiceId: number }[];
+    readonly items: { readonly itemId: number; readonly slot: string }[];
+};
+
 type WeaponStats = {
     readonly damage: string;
     readonly dps: string;
@@ -257,6 +263,7 @@ export class Character {
     readonly guild?: string;
     readonly avatar?: string;
     readonly alias?: string | null;
+    readonly appearance?: CharacterAppearance | null;
 
     constructor(
         id: number,
@@ -279,7 +286,8 @@ export class Character {
         lastLogin: string,
         guild?: string,
         avatar?: string,
-        alias?: string | null
+        alias?: string | null,
+        appearance?: CharacterAppearance | null
     ) {
         this.id = id;
         this.name = name;
@@ -302,6 +310,7 @@ export class Character {
         this.guild = guild;
         this.avatar = avatar;
         this.alias = alias;
+        this.appearance = appearance;
     }
 }
 

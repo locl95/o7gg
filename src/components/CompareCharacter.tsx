@@ -1,6 +1,6 @@
 import { Character } from "../pages/View";
 import { CLASS_ICONS, RACE_ICONS } from "../utils/constants";
-import CharacterItemGrid from "./CharacterItemGrid";
+import { CharacterItemStrip } from "./CharacterItemGrid";
 import Footer from "./Footer";
 import { WowHeadTalents } from "./TalentsCard";
 
@@ -210,10 +210,10 @@ const CompareCharacter: React.FC<{
             </div>
           </div>
           <div className="flex justify-center">
-            <CharacterItemGrid char={char1} showStats={false} />
+            <CharacterItemStrip char={char1} />
           </div>
           <div className="flex justify-center">
-            <CharacterItemGrid char={char2} showStats={false} />
+            <CharacterItemStrip char={char2} />
           </div>
           <div>
             <WowHeadTalents char={char1} small={true} />

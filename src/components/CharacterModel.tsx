@@ -4,6 +4,7 @@ import {
   isCharacterLoaded,
   isWebGLAvailable,
   loadModelViewer,
+  resizeViewer,
   wheelHandler,
   ZamModelViewer,
   zoomModifier,
@@ -97,6 +98,7 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
   appearance,
   gender,
 }) => {
+  const boxRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(() => !isWebGLAvailable());
   const [zoomHintShown, setZoomHintShown] = useState(false);
@@ -122,6 +124,11 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
       clearTimeout(hideZoomHint);
       hideZoomHint = setTimeout(() => setZoomHintShown(false), 1500);
     };
+    const box = boxRef.current;
+    const resizeObserver = new ResizeObserver(() => {
+      if (viewer && box) resizeViewer(viewer, box.clientWidth, box.clientHeight);
+    });
+    if (box) resizeObserver.observe(box);
     const container = containerRef.current;
     if (container && !failed) {
       Promise.all([viewerItems(appearance), loadModelViewer()])
@@ -146,12 +153,13 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
       mounted = false;
       clearTimeout(hideZoomHint);
       clearInterval(loadingCheck);
+      resizeObserver.disconnect();
       if (viewer) destroyViewer(viewer);
     };
   }, [appearance, gender, failed]);
 
   return failed ? null : (
-    <div className="relative w-full aspect-[4/5]">
+    <div ref={boxRef} className="relative w-full aspect-[4/5]">
       <div ref={containerRef} className="w-full h-full" />
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

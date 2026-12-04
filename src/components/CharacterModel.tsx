@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CharacterAppearance } from "../pages/View";
 import {
+  isCharacterLoaded,
   isWebGLAvailable,
   loadModelViewer,
   wheelHandler,
@@ -77,6 +78,8 @@ const viewerItems = async (appearance: CharacterAppearance) => {
 const modelId = (raceId: number, gender: string) =>
   raceId * 2 - 1 + (gender === "Female" ? 1 : 0);
 
+const LOADING_GIVE_UP_MS = 30000;
+
 const destroyViewer = (viewer: ZamModelViewer) => {
   try {
     const gl = viewer.renderer?.context;
@@ -97,11 +100,23 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(() => !isWebGLAvailable());
   const [zoomHintShown, setZoomHintShown] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let viewer: ZamModelViewer | undefined;
     let mounted = true;
     let hideZoomHint: ReturnType<typeof setTimeout> | undefined;
+    const loadingStarted = Date.now();
+    const loadingCheck = setInterval(() => {
+      const done =
+        (viewer !== undefined && isCharacterLoaded(viewer)) ||
+        Date.now() - loadingStarted > LOADING_GIVE_UP_MS;
+      if (done) {
+        setLoading(false);
+        clearInterval(loadingCheck);
+      }
+    }, 250);
+    setLoading(true);
     const showZoomHint = () => {
       setZoomHintShown(true);
       clearTimeout(hideZoomHint);
@@ -130,6 +145,7 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
     return () => {
       mounted = false;
       clearTimeout(hideZoomHint);
+      clearInterval(loadingCheck);
       if (viewer) destroyViewer(viewer);
     };
   }, [appearance, gender, failed]);
@@ -137,6 +153,15 @@ const CharacterModel: React.FC<CharacterModelProps> = ({
   return failed ? null : (
     <div className="relative w-full aspect-[4/5]">
       <div ref={containerRef} className="w-full h-full" />
+      {loading && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div
+            role="status"
+            aria-label="Loading 3D model"
+            className="w-12 h-12 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin"
+          />
+        </div>
+      )}
       <div
         className={`absolute inset-x-0 bottom-3 flex justify-center pointer-events-none transition-opacity duration-300 ${
           zoomHintShown ? "opacity-100" : "opacity-0"

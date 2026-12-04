@@ -41,8 +41,15 @@ export const wheelHandler = (onScrollWithoutZoom: () => void) =>
 
 export interface ZamModelViewer {
   destroy(): void;
-  renderer?: { context?: WebGLRenderingContext };
+  renderer?: {
+    context?: WebGLRenderingContext;
+    actors?: { isLoaded(): boolean }[];
+  };
 }
+
+// The viewer has no load event; its first actor (the character) tells when its model is in.
+export const isCharacterLoaded = (viewer: ZamModelViewer) =>
+  viewer.renderer?.actors?.[0]?.isLoaded() ?? false;
 
 declare global {
   interface Window {
